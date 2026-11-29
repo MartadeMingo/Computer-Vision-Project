@@ -108,19 +108,8 @@ El tamaño del coche es el de la imagen base (`CAR_BASE_WIDTH` x `CAR_BASE_HEIGH
 - El ángulo se calcula en 2D, por lo que el volante debe mantenerse aproximadamente paralelo a la cámara.
 - En la contraseña se lee el marcador más alto de la imagen, así que los marcadores deben mostrarse de uno en uno.
 
-# PRÓXIMOS PASOS
 
-- Validar la detección de colores y la estimación de ángulos con el volante real.
-- Ajustar el tiempo de la contraseña visual y el margen de acierto del entrenamiento.
-- Incorporar la puntuación del modo avanzado y medidas de error en el entrenamiento.
-- Mostrar la tasa de fotogramas por segundo (FPS) en pantalla.
-- Dibujar una bounding box alrededor del volante a partir de la posición de las marcas.
-- Documentar las dependencias y el comando de ejecución una vez probados.
-- Añadir un vídeo de demostración con los FPS visibles.
-
-# Uso de asistentes de IA y bibliografía
-
-Asistentes de IA utilizados: por completar.
+# Bibliografía
 
 - Bradski, G. (2000). The OpenCV Library. Dr. Dobb's Journal of Software Tools.
 - Documentación de OpenCV: https://docs.opencv.org/
