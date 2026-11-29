@@ -69,7 +69,7 @@ Para cada marca, el fotograma sigue estos pasos:
 6. Búsqueda de contornos externos y descarte de los de área inferior al mínimo.
 7. Centroide del contorno mayor mediante momentos de imagen.
 
-El ángulo del volante se obtiene con `atan2` sobre la recta que une las dos marcas, restando el ángulo de referencia y normalizando el resultado al intervalo (-180, 180].
+El ángulo del volante se obtiene con atan2 sobre la recta que une las dos marcas, restando el ángulo de referencia y normalizando el resultado al intervalo (-180, 180].
 
 ## Parámetros principales
 
@@ -90,16 +90,16 @@ El ángulo del volante se obtiene con `atan2` sobre la recta que une las dos mar
 
 ### Parámetros de cada circuito
 
-`CIRCUIT_SETTINGS` define la velocidad y la escala del coche, y `START_POSITIONS` la salida (posición en píxeles del mapa y ángulo inicial en grados).
+CIRCUIT_SETTINGS define la velocidad y la escala del coche, y START_POSITIONS la salida (posición en píxeles del mapa y ángulo inicial en grados).
 
-| Circuito | Dificultad | `speed` (px/s) | `car_scale` | Tamaño del coche (px) | Salida `x`, `y` | Ángulo inicial |
+| Circuito | Dificultad | speed (px/s) | car_scale | Tamaño del coche (px) | Salida x, y | Ángulo inicial |
 |----------|------------|----------------|-------------|-----------------------|-----------------|----------------|
 | 1 | Fácil | 180 | 1,5 | 90 x 54 | 480, 880 | 0° |
 | 2 | Intermedio | 100 | 0,8 | 48 x 28 | 185, 430 | 120° |
 | 3 | Difícil | 125 | 0,8 | 48 x 28 | 290, 385 | 120° |
 | 4 | Experto | 110 | 1,5 | 90 x 54 | 450, 474 | 50° |
 
-El tamaño del coche es el de la imagen base (`CAR_BASE_WIDTH` x `CAR_BASE_HEIGHT` = 60 x 36 px) multiplicado por `car_scale`. En los circuitos 2 y 3 la escala se define como `ZOOM - (ZOOM - 0.8)`, que equivale a 0,8.
+El tamaño del coche es el de la imagen base (CAR_BASE_WIDTH x CAR_BASE_HEIGHT = 60 x 36 px) multiplicado por car_scale. En los circuitos 2 y 3 la escala se define como ZOOM - (ZOOM - 0.8), que equivale a 0,8.
 
 # Limitaciones
 
