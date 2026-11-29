@@ -1,7 +1,7 @@
 import math
 import time
 import cv2
-
+from fps import ContadorFPS
 from HSV_calibration.detector_hsv import COLORES_BGR, detectar_marcas, dibujar_marcas
 
 
@@ -64,6 +64,7 @@ def iniciar_modo_entrenamiento(color_ranges):
     dentro_desde = None
     total_rondas = len(ANGULOS_OBJETIVO)
 
+    contador_fps = ContadorFPS()
     try:
         while True:
             ok, frame = camara.read()
@@ -160,7 +161,7 @@ def iniciar_modo_entrenamiento(color_ranges):
                 else:
                     # Reset the timer if a marker leaves its target ring.
                     dentro_desde = None
-
+            contador_fps.dibujar(frame)
             cv2.imshow("Modo entrenamiento", frame)
             tecla = cv2.waitKey(1) & 0xFF
 

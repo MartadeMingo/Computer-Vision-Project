@@ -1,10 +1,10 @@
-
 import cv2
 import numpy as np
 import time
 import math
 import os
 import threading
+from fps import ContadorFPS
 
 FOLDER = os.path.dirname(os.path.abspath(__file__))
 
@@ -649,6 +649,7 @@ def run_race(circuit, circuit_number):
         "Pulsa C para calibrar."
     )
 
+    contador_fps = ContadorFPS()
     try:
 
         while True:
@@ -988,6 +989,7 @@ def run_race(circuit, circuit_number):
                 2
             )
 
+            contador_fps.dibujar(screen, (GAME_WIDTH - 140, GAME_HEIGHT - 15))
             cv2.imshow("Race", screen)
 
             key = cv2.waitKey(1) & 0xFF
@@ -1088,6 +1090,8 @@ def iniciar_modo_carrera(color_ranges=None):
     )
 
     print("Selecciona un circuito para empezar.")
+    
+    
 
     try:
 
@@ -1096,7 +1100,7 @@ def iniciar_modo_carrera(color_ranges=None):
             if current_screen == "menu":
 
                 menu = draw_selection_screen()
-
+                
                 cv2.imshow("Race", menu)
 
                 key = cv2.waitKey(20) & 0xFF

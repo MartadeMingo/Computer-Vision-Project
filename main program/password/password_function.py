@@ -1,4 +1,4 @@
-
+from fps import ContadorFPS
 import cv2
 import numpy as np
 import time
@@ -133,7 +133,7 @@ def comprobar_contrasena(contrasena, color_ranges):
 
     empezar = False
     resultado = False
-
+    contador_fps = ContadorFPS()
     while True:
 
         ok, frame = cap.read()
@@ -255,7 +255,7 @@ def comprobar_contrasena(contrasena, color_ranges):
 
                     color_actual = None
                     inicio_color = None
-
+        contador_fps.dibujar(frame)
         # Mostrar ventanas
         cv2.imshow("Camara", frame)
         cv2.imshow("Colores detectados", imagen_colores)
