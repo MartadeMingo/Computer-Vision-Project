@@ -1,3 +1,4 @@
+
 from fps import ContadorFPS
 import cv2
 import numpy as np
@@ -5,161 +6,162 @@ import time
 
 
 # HSV color ranges
-RANGOS = {}
+COLOR_RANGES = {}
 
 # BGR colors for visualization
-COLORES_BGR = {
+COLORS_BGR = {
     "rosa": (180, 105, 255),
     "azul": (255, 0, 0),
     "morado": (255, 0, 255),
     "amarillo": (0, 255, 255)
 }
 
-# Parámetros de detección
-AREA_MINIMA = 300
-TIEMPO_ESTABLE = 1.5
-TIEMPO_ESPERA = 3
-TIEMPO_BLOQUEO = 1.0
+# Detection parameters
+MIN_AREA = 300
+STABLE_TIME = 1.5
+WAIT_TIME = 3
+BLOCK_TIME = 1.0
 
 
-def detectar_colores(frame):
+def detect_colors(frame):
 
     hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
 
-    mascara_total = np.zeros(hsv.shape[:2], dtype=np.uint8)
-    detecciones = {}
+    total_mask = np.zeros(hsv.shape[:2], dtype=np.uint8)
+    detections = {}
 
     kernel = np.ones((5, 5), np.uint8)
 
-    for color, rangos in RANGOS.items():
+    for color, ranges in COLOR_RANGES.items():
 
-        mascara_color = np.zeros(hsv.shape[:2], dtype=np.uint8)
+        color_mask = np.zeros(hsv.shape[:2], dtype=np.uint8)
 
-        for inferior, superior in rangos:
+        for lower, upper in ranges:
 
-            mascara = cv2.inRange(
+            mask = cv2.inRange(
                 hsv,
-                np.array(inferior),
-                np.array(superior)
+                np.array(lower),
+                np.array(upper)
             )
 
-            mascara_color = cv2.bitwise_or(
-                mascara_color,
-                mascara
+            color_mask = cv2.bitwise_or(
+                color_mask,
+                mask
             )
 
-        mascara_color = cv2.morphologyEx(
-            mascara_color,
+        color_mask = cv2.morphologyEx(
+            color_mask,
             cv2.MORPH_OPEN,
             kernel
         )
 
-        mascara_color = cv2.morphologyEx(
-            mascara_color,
+        color_mask = cv2.morphologyEx(
+            color_mask,
             cv2.MORPH_CLOSE,
             kernel
         )
 
-        mascara_total = cv2.bitwise_or(
-            mascara_total,
-            mascara_color
+        total_mask = cv2.bitwise_or(
+            total_mask,
+            color_mask
         )
 
-        contornos, _ = cv2.findContours(
-            mascara_color,
+        contours, _ = cv2.findContours(
+            color_mask,
             cv2.RETR_EXTERNAL,
             cv2.CHAIN_APPROX_SIMPLE
         )
 
-        mejor_contorno = None
-        mayor_area = AREA_MINIMA
+        best_contour = None
+        largest_area = MIN_AREA
 
-        for contorno in contornos:
+        for contour in contours:
 
-            area = cv2.contourArea(contorno)
+            area = cv2.contourArea(contour)
 
-            if area > mayor_area:
-                mayor_area = area
-                mejor_contorno = contorno
+            if area > largest_area:
+                largest_area = area
+                best_contour = contour
 
-        if mejor_contorno is not None:
+        if best_contour is not None:
 
-            M = cv2.moments(mejor_contorno)
+            moments = cv2.moments(best_contour)
 
-            if M["m00"] != 0:
+            if moments["m00"] != 0:
 
-                cx = int(M["m10"] / M["m00"])
-                cy = int(M["m01"] / M["m00"])
+                cx = int(moments["m10"] / moments["m00"])
+                cy = int(moments["m01"] / moments["m00"])
 
-                detecciones[color] = (cx, cy)
+                detections[color] = (cx, cy)
 
             else:
-                detecciones[color] = None
+                detections[color] = None
 
         else:
-            detecciones[color] = None
+            detections[color] = None
 
-    imagen_colores = cv2.bitwise_and(
+    detected_colors_image = cv2.bitwise_and(
         frame,
         frame,
-        mask=mascara_total
+        mask=total_mask
     )
 
-    return detecciones, imagen_colores
+    return detections, detected_colors_image
 
 
-# Función que comprueba la contraseña recibida
-def comprobar_contrasena(contrasena, color_ranges):
+# Function that checks the entered password
+def check_password(password, color_ranges):
 
-    global RANGOS
+    global COLOR_RANGES
 
-    RANGOS = {
-        color: [rangos]
-        for color, rangos in color_ranges.items()
+    COLOR_RANGES = {
+        color: [ranges]
+        for color, ranges in color_ranges.items()
     }
 
-    cap = cv2.VideoCapture(0)
+    camera = cv2.VideoCapture(0)
 
-    if not cap.isOpened():
+    if not camera.isOpened():
         print("No se ha podido abrir la cámara.")
         return False
 
-    indice = 0
-    color_actual = None
-    inicio_color = None
+    index = 0
+    current_color = None
+    color_start_time = None
 
-    inicio = time.time()
-    ultimo_registro = 0
+    start_time = time.time()
+    last_detection_time = 0
 
-    empezar = False
-    resultado = False
-    contador_fps = ContadorFPS()
+    started = False
+    result = False
+    fps_counter = ContadorFPS()
+
     while True:
 
-        ok, frame = cap.read()
+        ok, frame = camera.read()
 
         if not ok:
             print("No se ha podido recibir la imagen.")
             break
 
-        tiempo_actual = time.time()
+        current_time = time.time()
 
-        detecciones, imagen_colores = detectar_colores(frame)
+        detections, detected_colors_image = detect_colors(frame)
 
-        # Espera inicial
-        if not empezar:
+        # Initial countdown
+        if not started:
 
-            restante = TIEMPO_ESPERA - (tiempo_actual - inicio)
+            remaining_time = WAIT_TIME - (current_time - start_time)
 
-            if restante <= 0:
-                empezar = True
+            if remaining_time <= 0:
+                started = True
                 print("Introduce la contraseña.")
 
             else:
 
                 cv2.putText(
                     frame,
-                    f"Comenzamos en: {restante:.1f}",
+                    f"Comenzamos en: {remaining_time:.1f}",
                     (30, 50),
                     cv2.FONT_HERSHEY_SIMPLEX,
                     1,
@@ -167,104 +169,106 @@ def comprobar_contrasena(contrasena, color_ranges):
                     2
                 )
 
-        color_detectado = None
+        detected_color = None
 
-        # Buscar el marcador que está más arriba
-        if empezar:
+        # Find the marker that is highest in the image
+        if started:
 
-            candidatos = []
+            candidates = []
 
-            for color, centro in detecciones.items():
+            for color, center in detections.items():
 
-                if centro is not None:
+                if center is not None:
 
-                    cx, cy = centro
-                    candidatos.append((cy, color, cx))
+                    cx, cy = center
+                    candidates.append((cy, color, cx))
 
-            if candidatos:
+            if candidates:
 
-                candidatos.sort(key=lambda x: x[0])
+                candidates.sort(key=lambda x: x[0])
 
-                cy, color_detectado, cx = candidatos[0]
+                cy, detected_color, cx = candidates[0]
 
                 cv2.circle(
                     frame,
                     (cx, cy),
                     12,
-                    COLORES_BGR[color_detectado],
+                    COLORS_BGR[detected_color],
                     -1
                 )
 
                 cv2.putText(
                     frame,
-                    color_detectado,
+                    detected_color,
                     (cx + 15, cy),
                     cv2.FONT_HERSHEY_SIMPLEX,
                     0.7,
-                    COLORES_BGR[color_detectado],
+                    COLORS_BGR[detected_color],
                     2
                 )
 
-        # Comprobar contraseña
-        if empezar:
+        # Check password
+        if started:
 
-            if tiempo_actual - ultimo_registro >= TIEMPO_BLOQUEO:
+            if current_time - last_detection_time >= BLOCK_TIME:
 
-                if color_detectado is not None:
+                if detected_color is not None:
 
-                    if color_detectado != color_actual:
+                    if detected_color != current_color:
 
-                        color_actual = color_detectado
-                        inicio_color = tiempo_actual
+                        current_color = detected_color
+                        color_start_time = current_time
 
                     else:
 
-                        tiempo_color = tiempo_actual - inicio_color
+                        color_duration = current_time - color_start_time
 
-                        if tiempo_color >= TIEMPO_ESTABLE:
+                        if color_duration >= STABLE_TIME:
 
-                            print("Color detectado:", color_detectado)
+                            print("Color detectado:", detected_color)
 
-                            esperado = contrasena[indice]
+                            expected_color = password[index]
 
-                            if color_detectado == esperado:
+                            if detected_color == expected_color:
 
-                                indice += 1
-                                ultimo_registro = tiempo_actual
+                                index += 1
+                                last_detection_time = current_time
 
-                                if indice == len(contrasena):
+                                if index == len(password):
 
                                     print("¡CONTRASEÑA CORRECTA!")
-                                    resultado = True
+                                    result = True
                                     break
 
                                 else:
 
                                     print("Correcto. Ya puedes poner el siguiente.")
 
-                                    color_actual = None
-                                    inicio_color = None
+                                    current_color = None
+                                    color_start_time = None
 
                             else:
 
                                 print("¡CONTRASEÑA INCORRECTA!")
-                                resultado = False
+                                result = False
                                 break
 
                 else:
 
-                    color_actual = None
-                    inicio_color = None
-        contador_fps.dibujar(frame)
-        # Mostrar ventanas
-        cv2.imshow("Camara", frame)
-        cv2.imshow("Colores detectados", imagen_colores)
+                    current_color = None
+                    color_start_time = None
 
-        # Salir pulsando Q
+        fps_counter.dibujar(frame)
+
+        # Display windows
+        cv2.imshow("Camara", frame)
+        cv2.imshow("Colores detectados", detected_colors_image)
+
+        # Exit by pressing Q
         if cv2.waitKey(1) & 0xFF == ord("q"):
             break
 
-    cap.release()
+    camera.release()
     cv2.destroyAllWindows()
 
-    return resultado
+    return result

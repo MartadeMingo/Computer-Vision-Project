@@ -1,10 +1,10 @@
-
 import cv2
 import numpy as np
 
 # Default HSV ranges (H: 0-179).
 # These are only used if no calibrated ranges are provided.
-RANGOS = {
+# The keys are the color names shown on screen, so they stay in Spanish.
+DEFAULT_RANGES = {
     "rosa": [((164, 73, 147), (175, 167, 255))],
     "azul": [((94, 95, 101), (107, 187, 199))],
     "morado": [((125, 50, 50), (160, 255, 255))],
@@ -12,7 +12,7 @@ RANGOS = {
 }
 
 # Colors used to draw the detected markers (BGR).
-COLORES_BGR = {
+COLORS_BGR = {
     "rosa": (180, 105, 255),
     "azul": (255, 0, 0),
     "morado": (255, 0, 255),
@@ -20,14 +20,14 @@ COLORES_BGR = {
 }
 
 KERNEL = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
-AREA_MIN = 150
+MIN_AREA = 150
 
 
-def mascara_color(hsv, nombre, rangos):
+def color_mask(hsv, name, ranges):
     """Create a binary mask for a color, combining multiple intervals if necessary."""
     mask = np.zeros(hsv.shape[:2], dtype=np.uint8)
 
-    for lo, hi in rangos:
+    for lo, hi in ranges:
         mask = cv2.bitwise_or(
             mask,
             cv2.inRange(hsv, np.array(lo), np.array(hi))
@@ -40,23 +40,23 @@ def mascara_color(hsv, nombre, rangos):
     return mask
 
 
-def centroide_mayor(mask):
+def largest_centroid(mask):
     """Return the centroid of the largest contour, or None if no marker is found."""
-    contornos, _ = cv2.findContours(
+    contours, _ = cv2.findContours(
         mask,
         cv2.RETR_EXTERNAL,
         cv2.CHAIN_APPROX_SIMPLE
     )
 
-    contornos = [
-        c for c in contornos
-        if cv2.contourArea(c) > AREA_MIN
+    contours = [
+        c for c in contours
+        if cv2.contourArea(c) > MIN_AREA
     ]
 
-    if not contornos:
+    if not contours:
         return None
 
-    c = max(contornos, key=cv2.contourArea)
+    c = max(contours, key=cv2.contourArea)
     m = cv2.moments(c)
 
     if m["m00"] == 0:
@@ -68,69 +68,70 @@ def centroide_mayor(mask):
     )
 
 
-def preparar_rangos(color_ranges):
+def prepare_ranges(color_ranges):
     """Convert calibrated ranges into the format expected by the detector."""
-    rangos = {}
+    ranges = {}
 
-    for nombre, valor in color_ranges.items():
+    for name, value in color_ranges.items():
         # main.py provides a single pair: (lower, upper).
         # The detector internally uses a list of pairs.
         if (
-            isinstance(valor, (tuple, list))
-            and len(valor) == 2
-            and len(valor[0]) == 3
-            and len(valor[1]) == 3
-            and all(np.isscalar(x) for x in valor[0])
-            and all(np.isscalar(x) for x in valor[1])
+            isinstance(value, (tuple, list))
+            and len(value) == 2
+            and len(value[0]) == 3
+            and len(value[1]) == 3
+            and all(np.isscalar(x) for x in value[0])
+            and all(np.isscalar(x) for x in value[1])
         ):
-            rangos[nombre] = [valor]
+            ranges[name] = [value]
 
         else:
             # Also allow a list of multiple (lower, upper) pairs.
-            rangos[nombre] = valor
+            ranges[name] = value
 
-    return rangos
+    return ranges
 
 
-def detectar_marcas(frame, color_ranges=None):
+def detect_markers(frame, color_ranges=None):
     """
     Detect all available markers.
 
     Returns:
-        centros: {color: (x, y) or None}
-        mascaras: {color: binary mask}
+        centers: {color: (x, y) or None}
+        masks: {color: binary mask}
     """
     blur = cv2.GaussianBlur(frame, (5, 5), 0)
     hsv = cv2.cvtColor(blur, cv2.COLOR_BGR2HSV)
 
     # Use calibrated ranges when provided.
     if color_ranges is None:
-        rangos_actuales = RANGOS
+        current_ranges = DEFAULT_RANGES
     else:
-        rangos_actuales = preparar_rangos(color_ranges)
+        current_ranges = prepare_ranges(color_ranges)
 
-    centros = {}
-    mascaras = {}
+    centers = {}
+    masks = {}
 
-    for nombre, rangos in rangos_actuales.items():
-        mascaras[nombre] = mascara_color(hsv, nombre, rangos)
-        centros[nombre] = centroide_mayor(mascaras[nombre])
+    for name, ranges in current_ranges.items():
+        masks[name] = color_mask(hsv, name, ranges)
+        centers[name] = largest_centroid(masks[name])
 
-    return centros, mascaras
+    return centers, masks
 
 
-def dibujar_marcas(frame, centros):
+def draw_markers(frame, centers):
     """Draw detected markers and their names."""
-    for nombre, punto in centros.items():
-        if punto is not None:
-            color = COLORES_BGR[nombre]
+    for name, point in centers.items():
+        if point is not None:
+            color = COLORS_BGR[name]
 
-            cv2.circle(frame, punto, 10, color, 2)
+            cv2.circle(frame, point, 10, color, 2)
 
+            # The label shown on screen stays in Spanish.
             cv2.putText(
                 frame,
-                nombre,
-                (punto[0] + 12, punto[1]),
+                name,
+                (point[0] + 12, point[1]),
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.5,
                 color,

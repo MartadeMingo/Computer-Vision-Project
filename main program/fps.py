@@ -1,43 +1,49 @@
+
 import time
 import cv2
 
 
-class ContadorFPS:
-    """Calcula los FPS del bucle principal y los dibuja sobre la imagen."""
+class FPSCounter:
+    """Calculates the FPS of the main loop and displays it on the image."""
 
-    def __init__(self, suavizado=0.9):
-        self.anterior = time.perf_counter()
+    def __init__(self, smoothing=0.9):
+        self.previous_time = time.perf_counter()
         self.fps = 0.0
-        self.suavizado = suavizado
+        self.smoothing = smoothing
 
-    def actualizar(self):
-        ahora = time.perf_counter()
-        dt = ahora - self.anterior
-        self.anterior = ahora
+    def update(self):
+        current_time = time.perf_counter()
+        dt = current_time - self.previous_time
+        self.previous_time = current_time
 
         if dt > 0:
-            instantaneo = 1.0 / dt
+            instant_fps = 1.0 / dt
+
             if self.fps == 0.0:
-                self.fps = instantaneo
+                self.fps = instant_fps
             else:
-                # Media móvil exponencial para que el número no parpadee
+                # Exponential moving average to reduce fluctuations.
                 self.fps = (
-                    self.suavizado * self.fps
-                    + (1 - self.suavizado) * instantaneo
+                    self.smoothing * self.fps
+                    + (1 - self.smoothing) * instant_fps
                 )
 
         return self.fps
 
-    def dibujar(self, imagen, posicion=None):
-        self.actualizar()
+    def draw(self, image, position=None):
+        self.update()
 
-        if posicion is None:
-            posicion = (imagen.shape[1] - 130, 28)
+        if position is None:
+            position = (image.shape[1] - 130, 28)
 
-        texto = f"FPS: {self.fps:.0f}"
-        fuente = cv2.FONT_HERSHEY_SIMPLEX
+        text = f"FPS: {self.fps:.0f}"
+        font = cv2.FONT_HERSHEY_SIMPLEX
 
-        cv2.putText(imagen, texto, posicion, fuente, 0.6,
-                    (0, 0, 0), 4, cv2.LINE_AA)
-        cv2.putText(imagen, texto, posicion, fuente, 0.6,
-                    (0, 255, 0), 1, cv2.LINE_AA)
+        cv2.putText(
+            image, text, position, font, 0.6,
+            (0, 0, 0), 4, cv2.LINE_AA
+        )
+        cv2.putText(
+            image, text, position, font, 0.6,
+            (0, 255, 0), 1, cv2.LINE_AA
+        )

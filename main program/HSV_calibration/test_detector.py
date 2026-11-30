@@ -1,19 +1,26 @@
-# test_detector.py
-import cv2
-from detector_hsv import detectar_marcas, dibujar_marcas
 
-cap = cv2.VideoCapture(0)
+import cv2
+from detector_hsv import detect_markers, draw_markers
+
+camera = cv2.VideoCapture(0)
+
 while True:
-    ok, frame = cap.read()
+    ok, frame = camera.read()
+
     if not ok:
         break
-    centros, mascaras = detectar_marcas(frame)
-    dibujar_marcas(frame, centros)
-    cv2.imshow("camara", frame)
-    cv2.imshow("rosa", mascaras["rosa"])
-    cv2.imshow("azul", mascaras["azul"])
-    cv2.imshow("amarillo", mascaras["amarillo"])
-    cv2.imshow("verde", mascaras["verde"])
+
+    centers, masks = detect_markers(frame)
+    draw_markers(frame, centers)
+
+    cv2.imshow("Camara", frame)
+    cv2.imshow("Rosa", masks["rosa"])
+    cv2.imshow("Azul", masks["azul"])
+    cv2.imshow("Amarillo", masks["amarillo"])
+    cv2.imshow("Morado", masks["morado"])
+
     if cv2.waitKey(1) & 0xFF == ord("q"):
         break
-cap.release()
+
+camera.release()
+cv2.destroyAllWindows()
