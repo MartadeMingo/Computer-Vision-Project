@@ -75,18 +75,18 @@ El ángulo del volante se obtiene con atan2 sobre la recta que une las dos marca
 
 | Parámetro | Valor | Módulo | Explicación |
 |-----------|-------|--------|-------------|
-| `TIEMPO_ESPERA` | 3 s | contraseña | Cuenta atrás inicial antes de empezar a leer la secuencia. |
-| `TIEMPO_ESTABLE` | 1,5 s | contraseña | Tiempo que un color debe mantenerse como marcador activo para registrarse. |
-| `TIEMPO_BLOQUEO` | 1 s | contraseña | Pausa tras cada acierto, para no registrar varias veces el mismo marcador. |
-| `AREA_MINIMA` | 300 px² | contraseña | Área mínima de un contorno para considerarlo marcador. |
-| `AREA_MIN` | 150 px² | detector HSV (entrenamiento) | Área mínima de un contorno para considerarlo marca. |
-| `TIEMPO_ACIERTO` | 0,6 s | entrenamiento | Tiempo que ambas marcas deben permanecer dentro de sus aros para superar la ronda. |
-| `radio_aro` | 6 % de la distancia entre marcas (mínimo 8 px) | entrenamiento | Margen de acierto: radio del aro objetivo de cada marca. |
-| `ANGULOS_OBJETIVO` | 15, -15, 30, -30, 0, 45, 20, -45, -20, 60, -60, 0 | entrenamiento | Ángulos pedidos en cada ronda (positivo hacia la derecha en pantalla). |
-| `MIN_AREA` | 300 px² | carrera | Área mínima de un contorno para considerarlo marcador. |
-| `TURN_GAIN` | 0,8 | carrera | Ganancia de giro: relaciona el ángulo del volante con la velocidad de giro del coche. |
-| `ZOOM` | 1,5 | carrera | Factor de ampliación de la vista del circuito alrededor del coche. |
-| `NUM_VUELTAS` | 1 | carrera | Vueltas necesarias para completar el circuito. |
+| TIEMPO_ESPERA | 3 s | contraseña | Cuenta atrás inicial antes de empezar a leer la secuencia. |
+| TIEMPO_ESTABLE | 1,5 s | contraseña | Tiempo que un color debe mantenerse como marcador activo para registrarse. |
+| TIEMPO_BLOQUEO | 1 s | contraseña | Pausa tras cada acierto, para no registrar varias veces el mismo marcador. |
+| AREA_MINIMA | 300 px² | contraseña | Área mínima de un contorno para considerarlo marcador. |
+| AREA_MIN | 150 px² | detector HSV (entrenamiento) | Área mínima de un contorno para considerarlo marca. |
+| TIEMPO_ACIERTO | 0,6 s | entrenamiento | Tiempo que ambas marcas deben permanecer dentro de sus aros para superar la ronda. |
+| radio_aro | 6 % de la distancia entre marcas (mínimo 8 px) | entrenamiento | Margen de acierto: radio del aro objetivo de cada marca. |
+| ANGULOS_OBJETIVO | 15, -15, 30, -30, 0, 45, 20, -45, -20, 60, -60, 0 | entrenamiento | Ángulos pedidos en cada ronda (positivo hacia la derecha en pantalla). |
+| MIN_AREA | 300 px² | carrera | Área mínima de un contorno para considerarlo marcador. |
+| TURN_GAIN | 0,8 | carrera | Ganancia de giro: relaciona el ángulo del volante con la velocidad de giro del coche. |
+| ZOOM | 1,5 | carrera | Factor de ampliación de la vista del circuito alrededor del coche. |
+| NUM_VUELTAS | 1 | carrera | Vueltas necesarias para completar el circuito. |
 
 ### Parámetros de cada circuito
 
@@ -100,6 +100,19 @@ CIRCUIT_SETTINGS define la velocidad y la escala del coche, y START_POSITIONS la
 | 4 | Experto | 110 | 1,5 | 90 x 54 | 450, 474 | 50° |
 
 El tamaño del coche es el de la imagen base (CAR_BASE_WIDTH x CAR_BASE_HEIGHT = 60 x 36 px) multiplicado por car_scale. En los circuitos 2 y 3 la escala se define como ZOOM - (ZOOM - 0.8), que equivale a 0,8.
+
+# Tasa de refresco (FPS)
+
+El sistema muestra en pantalla la tasa de fotogramas a la que se ejecuta, para comprobar que la aplicación funciona en tiempo real. El contador está implementado en la clase ContadorFPS (fps.py) y se utiliza en el bucle principal de la contraseña, del modo entrenamiento y del modo carrera.
+
+En cada iteración del bucle se mide el tiempo transcurrido desde la anterior con time.perf_counter() y se calcula su inversa. Para que el valor mostrado no parpadee, se aplica una media móvil exponencial:
+
+fps = 0.9 * fps_anterior + 0.1 * (1 / dt)
+
+El valor se dibuja sobre el fotograma justo antes de cv2.imshow, de modo que queda incrustado en las imágenes y aparece también en el vídeo de demostración. En la contraseña y en el entrenamiento se coloca en la esquina superior derecha, y en la carrera en la esquina inferior derecha, para no tapar el botón de volver.
+
+El contador mide los fotogramas por segundo del bucle principal, no los de la cámara. En el modo carrera la cámara se lee en un hilo independiente, por lo que el valor refleja cuántas veces por segundo se redibuja el juego.
+
 
 # Limitaciones
 
