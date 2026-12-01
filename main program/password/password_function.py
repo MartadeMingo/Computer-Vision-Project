@@ -258,7 +258,7 @@ def check_password(password, color_ranges):
                     current_color = None
                     color_start_time = None
 
-        fps_counter.dibujar(frame)
+        fps_counter.draw(frame)
 
         # Display windows
         cv2.imshow("Camara", frame)

@@ -989,7 +989,7 @@ def run_race(circuit, circuit_number):
                 2
             )
 
-            contador_fps.dibujar(screen, (GAME_WIDTH - 140, GAME_HEIGHT - 15))
+            contador_fps.draw(screen, (GAME_WIDTH - 140, GAME_HEIGHT - 15))
             cv2.imshow("Race", screen)
 
             key = cv2.waitKey(1) & 0xFF

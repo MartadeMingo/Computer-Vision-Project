@@ -168,7 +168,7 @@ def start_training_mode(color_ranges):
                     # Reset the timer if a marker leaves its target ring.
                     inside_since = None
 
-            fps_counter.dibujar(frame)
+            fps_counter.draw(frame)
             cv2.imshow("Modo entrenamiento", frame)
             key = cv2.waitKey(1) & 0xFF
 
