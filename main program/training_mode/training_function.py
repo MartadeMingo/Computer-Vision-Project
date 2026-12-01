@@ -2,7 +2,7 @@
 import math
 import time
 import cv2
-from fps import ContadorFPS as FPSCounter
+from fps import FPSCounter
 from HSV_calibration.detector_hsv import COLORS_BGR, detect_markers, draw_markers
 
 

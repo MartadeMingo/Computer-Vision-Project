@@ -4,7 +4,7 @@ import time
 import math
 import os
 import threading
-from fps import ContadorFPS
+from fps import FPSCounter
 
 FOLDER = os.path.dirname(os.path.abspath(__file__))
 
@@ -649,7 +649,7 @@ def run_race(circuit, circuit_number):
         "Pulsa C para calibrar."
     )
 
-    contador_fps = ContadorFPS()
+    contador_fps = FPSCounter()
     try:
 
         while True:

@@ -3,7 +3,7 @@ import numpy as np
 import password.password_function as password_function
 from race_mode.race import iniciar_modo_carrera
 from training_mode.training_function import start_training_mode
-
+import fps
 
 PRACTICE_PASSWORD = ["azul", "amarillo", "rosa", "morado"]
 RACE_PASSWORD = ["rosa", "morado", "amarillo", "azul"]

@@ -1,5 +1,5 @@
 
-from fps import ContadorFPS
+from fps import FPSCounter
 import cv2
 import numpy as np
 import time
@@ -134,7 +134,7 @@ def check_password(password, color_ranges):
 
     started = False
     result = False
-    fps_counter = ContadorFPS()
+    fps_counter = FPSCounter()
 
     while True:
 
