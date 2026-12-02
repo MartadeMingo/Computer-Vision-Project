@@ -1,4 +1,4 @@
-# proyectoComputerVision
+# Conducción Automática
 
 El proyecto implementa unos ejercicios de entrenamiento de la precisión en la conducción. Una cámara enfoca el volante y la aplicación va interpretando sus giros en tiempo real. Está desarrollado en Python con OpenCV, utilizando únicamente visión por ordenador clásica, para la asignatura Visión por Ordenador I (3º Ingeniería Matemática e IA, ICAI).
 
